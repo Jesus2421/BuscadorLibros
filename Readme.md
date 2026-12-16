@@ -1,6 +1,6 @@
 # Biblioteca Francisco de Miranda
 
-Este es un buscador de libros que utiliza la API de Google Books para encontrar información sobre libros. La aplicación permite a los usuarios buscar libros por título y muestra los resultados en la página.
+Este es un buscador de libros que utiliza la API gratuita de Open Library para encontrar información sobre libros. La aplicación permite a los usuarios buscar libros por título y muestra los resultados en la página.
 
 ## Estructura del Proyecto
 
@@ -27,7 +27,7 @@ Este es un buscador de libros que utiliza la API de Google Books para encontrar 
 
 - Agrega un evento de clic al botón de búsqueda.
 - Obtiene el valor del campo de texto y llama a la función `searchBooks`.
-- La función `searchBooks` hace una solicitud a la API de Google Books con el término de búsqueda.
+- La función `searchBooks` hace una solicitud a la API de Open Library con el término de búsqueda.
 - Muestra los resultados de la búsqueda en el contenedor de resultados.
 
 ### `styles.css`
@@ -37,7 +37,7 @@ Este es un buscador de libros que utiliza la API de Google Books para encontrar 
 ## Requisitos
 
 - Un navegador web moderno.
-- Conexión a Internet para acceder a la API de Google Books.
+- Conexión a Internet para acceder a la API de Open Library.
 
 ## Direccion
 
@@ -45,7 +45,7 @@ https://jesus2421.github.io/BuscadorLibros/
 
 ## Créditos
 
-- La API de Google Books es proporcionada por Google.
+- La API de Open Library es proporcionada por Internet Archive y está disponible gratuitamente.
 - La imagen utilizada en la cabecera es propiedad de sus respectivos dueños.
 
 ## Licencia
