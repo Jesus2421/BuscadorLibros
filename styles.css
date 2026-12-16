@@ -1,85 +1,305 @@
-/* estilos.css */
+/* ===================================================
+   Biblioteca Francisco de Miranda — Design Tokens
+=================================================== */
+:root {
+  --ink-green: #1B3A2F;
+  --ink-green-dark: #122720;
+  --parchment: #EFE6D8;
+  --parchment-dark: #E4D8C4;
+  --brass: #B08D57;
+  --brass-light: #C9A876;
+  --espresso: #2B211A;
+  --card-cream: #FBF7EE;
+  --stamp-crimson: #8B2635;
+
+  --font-display: "Fraunces", "EB Garamond", serif;
+  --font-body: "Source Serif 4", "EB Garamond", serif;
+  --font-stamp: "Special Elite", "Courier New", monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
 
 body {
-    font-family: "Roboto", Arial, sans-serif;
-    font-optical-sizing: auto;
-    font-weight: auto;
-    font-size: 16px;
-    margin: 0;
-    padding: 20px;
-    background-color: #f4f4f4;
-    min-height: 100vh; 
+  margin: 0;
+  background-color: var(--parchment);
+  background-image:
+    radial-gradient(circle at 20% 20%, rgba(176, 141, 87, 0.06), transparent 40%),
+    radial-gradient(circle at 80% 70%, rgba(27, 58, 47, 0.05), transparent 45%);
+  color: var(--espresso);
+  font-family: var(--font-body);
+  line-height: 1.5;
 }
 
-#title {
-    text-align: center;
-    color: #333;
-}
 .container {
-    max-width: 800px;
-    margin: 0 auto;
-    flex: 1;
-}
-img{
-    width: 150px;
-    height: 150px;
-    align-items: center;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding-bottom: 4rem;
 }
 
-h1 {
-    text-align: center;
-    color: #333;
+/* ===================== HEADER ===================== */
+.library-header {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  background: linear-gradient(180deg, var(--ink-green) 0%, var(--ink-green-dark) 100%);
+  padding: 2.5rem 2rem 2.25rem;
+  border-bottom: 6px solid var(--brass);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
 }
 
+.library-header img {
+  height: 64px;
+  width: 64px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.4));
+}
+
+.library-header .titles h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  font-weight: 600;
+  font-size: clamp(1.6rem, 3vw, 2.4rem);
+  color: var(--parchment);
+  letter-spacing: 0.01em;
+}
+
+.library-header .titles p {
+  margin: 0.35rem 0 0;
+  font-family: var(--font-stamp);
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--brass-light);
+}
+
+/* ===================== SEARCH ===================== */
 .search-container {
-    display: flex;
-    align-items: center;
-    overflow: hidden; 
+  display: flex;
+  align-items: center;
+  gap: 0;
+  max-width: 620px;
+  margin: -1.4rem auto 0;
+  padding: 0 1.5rem;
+  position: relative;
+  z-index: 2;
 }
 
-#searchInput {
-    width: 80%;
-    padding: 10px;
-    margin: 20px 0;
-    font-family: "Roboto", Arial, sans-serif;
-    font-size: 16px;
-    border-top-left-radius: 20px;
-    border-bottom-left-radius: 20px;
-    border: 1px solid #ccc;
-    border-right: none;
-    box-sizing: border-box;
+.search-container input {
+  flex: 1;
+  font-family: var(--font-body);
+  font-size: 1.05rem;
+  padding: 0.9rem 1.2rem;
+  border: 2px solid var(--espresso);
+  border-right: none;
+  background: var(--card-cream);
+  color: var(--espresso);
+  box-shadow: 3px 4px 0 rgba(43, 33, 26, 0.2);
+  outline: none;
+  border-radius: 2px 0 0 2px;
 }
 
-#searchButton {
-    padding: 10px 20px;
-    font-size: 16px;
-    cursor: pointer;
-    border-top-right-radius: 20px;
-    border-bottom-right-radius: 20px;
-    border-left: none;
-    border: 1px solid #ccc;
-    border-right: none;
-    height: 100%;
-}
-#searchButton:hover {
-    background-color: #d0d0d0; /* Cambiar color de fondo al hacer hover */
-    transform: scale(1); /* Añadir animación de escala al hacer hover */
+.search-container input::placeholder {
+  color: #8a7f6f;
+  font-style: italic;
 }
 
+.search-container input:focus {
+  box-shadow: 3px 4px 0 var(--brass);
+}
+
+.search-container button {
+  cursor: pointer;
+  background: var(--brass);
+  border: 2px solid var(--espresso);
+  border-left: 1px solid var(--espresso);
+  padding: 0.9rem 1.1rem;
+  box-shadow: 3px 4px 0 rgba(43, 33, 26, 0.2);
+  border-radius: 0 2px 2px 0;
+  transition: background 0.15s ease;
+}
+
+.search-container button:hover {
+  background: var(--brass-light);
+}
+
+.search-container button i {
+  color: var(--espresso) !important;
+}
+
+/* ===================== STATUS MESSAGES ===================== */
+.status-message {
+  max-width: 620px;
+  margin: 2rem auto 0;
+  padding: 0 1.5rem;
+  font-family: var(--font-stamp);
+  font-size: 0.9rem;
+  color: var(--espresso);
+  text-align: center;
+}
+
+.status-message.error {
+  color: var(--stamp-crimson);
+}
+
+/* ===================== SECTION HEADING ===================== */
+.section-heading {
+  max-width: 900px;
+  margin: 2.5rem auto 0;
+  padding: 0 1.5rem;
+  text-align: center;
+}
+
+.section-heading h2 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.5rem;
+  color: var(--ink-green);
+  margin: 0 0 0.35rem;
+}
+
+.section-heading p {
+  font-family: var(--font-stamp);
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--brass);
+  margin: 0;
+}
+
+.section-heading::after {
+  content: "";
+  display: block;
+  width: 80px;
+  height: 2px;
+  background: var(--brass);
+  margin: 0.9rem auto 0;
+}
+
+/* ===================== RESULTS GRID ===================== */
 #bookResults {
-    margin-top: 20px;
-    font-size: 18px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 1.75rem;
+  padding: 3rem 1.5rem 1rem;
 }
 
-.book {
-    background-color: white;
-    padding: 15px;
-    margin-bottom: 15px;
-    border-radius: 8px;
-    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+/* ===================== CATALOG CARD ===================== */
+.catalog-card {
+  position: relative;
+  background: var(--card-cream);
+  border: 1px solid var(--parchment-dark);
+  box-shadow: 0 3px 10px rgba(43, 33, 26, 0.15);
+  padding: 1.1rem 1.1rem 1.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
 }
 
-.book h3 {
-    margin: 0 0 10px;
-    color: #0056b3;
+.catalog-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 20px rgba(43, 33, 26, 0.22);
+}
+
+.catalog-number {
+  font-family: var(--font-stamp);
+  font-size: 0.7rem;
+  color: var(--brass);
+  letter-spacing: 0.05em;
+}
+
+.card-thumb {
+  align-self: center;
+  width: 100px;
+  height: 145px;
+  object-fit: cover;
+  border: 1px solid var(--espresso);
+  box-shadow: 2px 2px 0 rgba(43, 33, 26, 0.25);
+}
+
+.card-thumb.placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--parchment-dark);
+  font-family: var(--font-stamp);
+  font-size: 0.65rem;
+  color: var(--espresso);
+  text-align: center;
+  padding: 0.5rem;
+}
+
+.card-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.05rem;
+  margin: 0;
+  color: var(--ink-green);
+  line-height: 1.25;
+}
+
+.card-author {
+  font-style: italic;
+  font-size: 0.92rem;
+  color: var(--espresso);
+  margin: 0;
+  opacity: 0.85;
+}
+
+.card-stamp {
+  position: absolute;
+  top: 0.9rem;
+  right: 0.9rem;
+  border: 2px solid var(--stamp-crimson);
+  color: var(--stamp-crimson);
+  border-radius: 50%;
+  width: 54px;
+  height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-family: var(--font-stamp);
+  font-size: 0.62rem;
+  line-height: 1.05;
+  transform: rotate(-12deg);
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+@media (max-width: 480px) {
+  .library-header {
+    flex-direction: column;
+    text-align: center;
+    padding: 2rem 1.25rem;
+  }
+  .search-container {
+    margin-top: -1rem;
+  }
+}
+
+/* ===================== FOOTER ===================== */
+.site-footer {
+  margin-top: 3.5rem;
+  padding: 1.5rem 1.5rem 0.5rem;
+  text-align: center;
+  border-top: 1px solid var(--brass);
+}
+
+.site-footer p {
+  font-family: var(--font-stamp);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--espresso);
+  opacity: 0.7;
+  margin: 0;
+}
+
+.site-footer span {
+  color: var(--espresso);
+  font-weight: bold;
 }

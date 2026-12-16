@@ -1,5 +1,4 @@
-// La API_KEY viene de config.js (cargado antes que este archivo en index.html)
-const BASE_URL = "https://www.googleapis.com/books/v1/volumes";
+const BASE_URL = "https://openlibrary.org/search.json";
 let isSearching = false; // evita peticiones duplicadas
 
 function delay(ms) {
@@ -36,82 +35,148 @@ async function fetchWithRetry(url, maxRetries = 2) {
 
 async function searchBooks(query) {
   const resultsContainer = document.getElementById("bookResults");
+  const heading = document.getElementById("sectionHeading");
+  heading.style.display = "none"; // oculta "Destacados" en cuanto el usuario busca
 
   if (!query || query.trim() === "") {
-    resultsContainer.innerHTML = "<p>Escribe un título para buscar.</p>";
+    loadFeaturedBooks();
     return;
   }
 
   if (isSearching) return; // evita spam de clics
   isSearching = true;
 
-  resultsContainer.innerHTML = "<p>Buscando...</p>";
+  resultsContainer.innerHTML = '<p class="status-message">Buscando en el catálogo...</p>';
 
   try {
-    const url = `${BASE_URL}?q=${encodeURIComponent(query)}&key=${API_KEY}`;
+    const url = `${BASE_URL}?q=${encodeURIComponent(query)}&limit=8`;
     const response = await fetchWithRetry(url, 2);
 
-    // Si la respuesta no es OK, leemos el mensaje de error de Google
     if (!response.ok) {
       const errorData = await response.json().catch(() => null);
-      const mensaje = errorData?.error?.message || `Error ${response.status}`;
+      const mensaje = errorData?.error || errorData?.message || `Error ${response.status}`;
 
       if (response.status === 429) {
-        resultsContainer.innerHTML = `
-          <p style="color:red;">
-            ⚠️ Se ha superado el límite de peticiones a Google Books API.
-            Espera unos minutos e inténtalo de nuevo.
-          </p>`;
-      } else if (response.status === 400 || response.status === 403) {
-        resultsContainer.innerHTML = `
-          <p style="color:red;">
-            ⚠️ Problema con la API key: ${mensaje}
-          </p>`;
-      } else if (response.status === 503) {
-        resultsContainer.innerHTML = `
-          <p style="color:red;">
-            ⚠️ El servicio de Google Books no está disponible en este momento.
-            Ya lo intentamos varias veces — prueba de nuevo en unos minutos.
-          </p>`;
+        resultsContainer.innerHTML = '<p class="status-message error">⚠️ Se ha superado el límite de peticiones. Espera unos minutos e inténtalo de nuevo.</p>';
       } else {
-        resultsContainer.innerHTML = `<p style="color:red;">Error: ${mensaje}</p>`;
+        resultsContainer.innerHTML = `<p class="status-message error">Error al consultar Open Library: ${escapeHtml(mensaje)}</p>`;
       }
-      console.error("Google Books API error:", response.status, mensaje);
+      console.error("Open Library API error:", response.status, mensaje);
       return;
     }
 
     const data = await response.json();
 
-    if (!data.items || data.items.length === 0) {
-      resultsContainer.innerHTML = "<p>No se encontraron resultados.</p>";
+    if (!data.docs || data.docs.length === 0) {
+      resultsContainer.innerHTML = '<p class="status-message">No se encontraron resultados en el catálogo.</p>';
       return;
     }
 
-    renderBooks(data.items, resultsContainer);
+    renderBooks(data.docs, resultsContainer);
 
   } catch (err) {
     // Error de red, CORS, etc. (tras agotar los reintentos)
-    resultsContainer.innerHTML = `<p style="color:red;">Error de conexión: ${err.message}</p>`;
+    resultsContainer.innerHTML = `<p class="status-message error">Error de conexión: ${err.message}</p>`;
     console.error("Fetch error:", err);
   } finally {
     isSearching = false;
   }
 }
 
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, character => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;",
+  })[character]);
+}
+
 function renderBooks(items, container) {
-  container.innerHTML = items.map(book => {
-    const info = book.volumeInfo;
-    const titulo = info.title || "Sin título";
-    const autores = info.authors ? info.authors.join(", ") : "Autor desconocido";
-    const imagen = info.imageLinks?.thumbnail || "";
+  container.innerHTML = items.map((book, index) => {
+    const titulo = escapeHtml(book.title || "Sin título");
+    const autores = escapeHtml(book.author_name?.join(", ") || "Autor desconocido");
+    const imagen = book.cover_i
+      ? `https://covers.openlibrary.org/b/id/${encodeURIComponent(book.cover_i)}-M.jpg`
+      : "";
+    const anio = escapeHtml(book.first_publish_year || "S/F");
+    const idioma = escapeHtml(book.language?.[0]?.toUpperCase() || "??");
+    const numeroFicha = String(index + 1).padStart(6, "0");
+
+    const thumbHtml = imagen
+      ? `<img class="card-thumb" src="${imagen}" alt="Portada de ${titulo}">`
+      : `<div class="card-thumb placeholder">Sin<br>portada</div>`;
+
     return `
-      <div class="libro">
-        ${imagen ? `<img src="${imagen}" alt="${titulo}">` : ""}
-        <h3>${titulo}</h3>
-        <p>${autores}</p>
-      </div>
+      <article class="catalog-card">
+        <span class="catalog-number">Ficha N.º ${numeroFicha}</span>
+        <div class="card-stamp">${idioma}<br>${anio}</div>
+        ${thumbHtml}
+        <h3 class="card-title">${titulo}</h3>
+        <p class="card-author">${autores}</p>
+      </article>
     `;
   }).join("");
+}
+
+// ---- Libros destacados al cargar la página ----
+const CATEGORIAS_DESTACADAS = [
+  { etiqueta: "Clásicos de la literatura", consulta: "subject:classic literature" },
+  { etiqueta: "Historia universal", consulta: "subject:history" },
+  { etiqueta: "Ciencia y divulgación", consulta: "subject:science" },
+  { etiqueta: "Poesía", consulta: "subject:poetry" },
+  { etiqueta: "Ciencia ficción", consulta: "subject:science fiction" },
+  { etiqueta: "Filosofía", consulta: "subject:philosophy" },
+  { etiqueta: "Novela latinoamericana", consulta: "subject:Latin American fiction" },
+];
+
+async function loadFeaturedBooks() {
+  const resultsContainer = document.getElementById("bookResults");
+  const heading = document.getElementById("sectionHeading");
+
+  // Rota la categoría según el día del año, así cambia cada día sin ser aleatorio
+  const diaDelAnio = Math.floor(
+    (Date.now() - new Date(new Date().getFullYear(), 0, 0)) / 86400000
+  );
+  const categoria = CATEGORIAS_DESTACADAS[diaDelAnio % CATEGORIAS_DESTACADAS.length];
+
+  heading.innerHTML = `
+    <h2>Destacados: ${categoria.etiqueta}</h2>
+    <p>Selección del catálogo · escribe arriba para tu propia búsqueda</p>
+  `;
+  heading.style.display = "block";
+
+  resultsContainer.innerHTML = '<p class="status-message">Cargando destacados...</p>';
+
+  try {
+    const url = `${BASE_URL}?q=${encodeURIComponent(categoria.consulta)}&limit=8`;
+    const response = await fetchWithRetry(url, 2);
+
+    if (!response.ok) {
+      // Si falla la carga de destacados, no molestamos con errores técnicos:
+      // simplemente mostramos la invitación a buscar.
+      heading.style.display = "none";
+      resultsContainer.innerHTML = '<p class="status-message">El catálogo te espera. Escribe un título, autor o tema arriba para comenzar.</p>';
+      console.warn("No se pudieron cargar destacados:", response.status);
+      return;
+    }
+
+    const data = await response.json();
+
+    if (!data.docs || data.docs.length === 0) {
+      heading.style.display = "none";
+      resultsContainer.innerHTML = '<p class="status-message">El catálogo te espera. Escribe un título, autor o tema arriba para comenzar.</p>';
+      return;
+    }
+
+    renderBooks(data.docs, resultsContainer);
+
+  } catch (err) {
+    heading.style.display = "none";
+    resultsContainer.innerHTML = '<p class="status-message">El catálogo te espera. Escribe un título, autor o tema arriba para comenzar.</p>';
+    console.warn("Error cargando destacados:", err);
+  }
 }
 
 // ---- Conexión del botón y el input ----
@@ -130,3 +195,6 @@ searchInput.addEventListener("keydown", (event) => {
     searchBooks(query);
   }
 });
+
+// Al cargar la página por primera vez, muestra libros destacados
+document.addEventListener("DOMContentLoaded", loadFeaturedBooks);
